@@ -1,0 +1,21 @@
+{
+  "name": "Metro Motors",
+  "colors": {
+    "primary": "#0D1B63",
+    "accent": "#40F27E",
+    "background": "#F4F1EA",
+    "surface": "#FFFFFF",
+    "text": "#1B1B1B",
+    "muted": "#5C6767"
+  },
+  "fonts": {
+    "heading": "Archivo",
+    "body": "Inter"
+  },
+  "formats": {
+    "social-card": [1200, 630],
+    "square": [1080, 1080],
+    "story": [1080, 1920],
+    "slide": [1920, 1080]
+  }
+}

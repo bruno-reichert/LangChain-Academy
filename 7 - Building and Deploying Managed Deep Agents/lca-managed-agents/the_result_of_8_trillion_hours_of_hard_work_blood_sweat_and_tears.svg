@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 1080 1080">
+  <!-- Background Canvas -->
+  <rect width="1080" height="1080" fill="#F4F1EA"/>
+
+  <!-- Accent Bar -->
+  <rect x="96" y="96" width="12" height="72" rx="6" fill="#40F27E"/>
+
+  <!-- Customer Quote -->
+  <text x="96" y="220" font-family="Archivo, sans-serif" font-size="40" font-weight="600" fill="#0D1B63">
+    <tspan x="96" dy="0">“I bought a 1997 Toyota Corolla from</tspan>
+    <tspan x="96" dy="56">Metro Motors, and it's gotten me</tspan>
+    <tspan x="96" dy="56">through my 4-hour commute like a champ!</tspan>
+    <tspan x="96" dy="56">AND I didn't need to get one of those</tspan>
+    <tspan x="96" dy="56">overpriced modern giants to do it!”</tspan>
+  </text>
+
+  <!-- Customer Attribution -->
+  <text x="96" y="510" font-family="Inter, sans-serif" font-size="32" font-weight="600" fill="#1B1B1B">— V.R. Customer, customer since 2024</text>
+
+  <!-- Brand Sign-off -->
+  <text x="96" y="960" font-family="Inter, sans-serif" font-size="24" font-weight="500" fill="#5C6767">Metro Motors</text>
+</svg>

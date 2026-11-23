@@ -1,0 +1,866 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+data/
+  weekly_metrics.csv
+examples/
+  northbeam/
+    brand-guidelines.md
+    brand.json
+    README.md
+middleware/
+  brand_lint.py
+skills/
+  brand-guidelines/
+    SKILL.md
+  chart/
+    SKILL.md
+  quote-card/
+    SKILL.md
+  render/
+    scripts/
+      render.py
+    SKILL.md
+  social-card/
+    SKILL.md
+  stat-card/
+    SKILL.md
+tools/
+  brand.py
+  data.py
+  slack_tools.py
+.gitignore
+agent.py
+brand.json
+identity.py
+instructions.md
+pyproject.toml
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="skills/quote-card/SKILL.md">
+---
+name: quote-card
+description: Layout recipe for a card built around a customer review or testimonial, featuring a quote and a customer name. Use when someone asks for a quote card, a review graphic, or a testimonial post.
+---
+
+# Quote Card
+
+A quote card puts a customer's words front and center. Default format: `square` (1080x1080). Use `social-card` for wide banners.
+
+Colors and fonts below are **roles**. Look up the actual hex values and font names in `brand-guidelines`.
+
+## Layout
+
+Use the **background** color (`#F4F1EA`) as the canvas.
+
+1. **The quote mark or accent bar:** A small vertical accent box or quotation graphic using the **accent** color (`#40F27E`) to anchor the top left.
+2. **The quote:** The customer's review in the user's exact words. Heading font, weight 600, 48 to 64px, in **primary** (`#0D1B63`), at most four lines.
+3. **The customer attribution:** Name and customer timeline/status (e.g., "— Sam R., customer since 2024"), body font, weight 600, 32px, in **text** (`#1B1B1B`), positioned about 60px below the quote.
+4. **Brand sign-off:** "Metro Motors", body font, weight 500, 24px, in **muted** (`#5C6767`) at the bottom-left corner.
+
+Keep a 96px margin on every side, and left-align everything.
+
+## Checks before you call it done
+
+- The quote is the user's exact copy word-for-word, and it fits on at most four lines.
+- The customer attribution and source are clearly credited.
+- Nothing is closer than 96px to an edge.
+</file>
+
+<file path="data/weekly_metrics.csv">
+week_start,orders,new_customers,avg_rating
+2026-10-05,2610,1012,4.6
+2026-10-12,2744,1088,4.6
+2026-10-19,2702,1131,4.7
+2026-10-26,2935,1197,4.7
+2026-11-02,3128,1284,4.8
+</file>
+
+<file path="examples/northbeam/brand-guidelines.md">
+---
+name: brand-guidelines
+description: Northbeam Coffee's colors, type, voice, and layout rules. Use for every design request, and whenever you review a design.
+---
+
+# Brand Guidelines: Northbeam Coffee
+
+Northbeam is a small-batch coffee roaster by the harbor. The brand feels warm,
+crafted, and calm: more neighborhood roaster than tech startup.
+
+## Colors
+
+Use only these colors, written exactly as these hex values. The other skills
+refer to them by **role**.
+
+| Role | Hex | Name | Use it for |
+| --- | --- | --- | --- |
+| primary | `#1F3A2E` | Forest | Headlines, large color blocks, and the background of bold designs |
+| accent | `#E8B04B` | Honey | One highlight per design: a number, a rule, a badge |
+| background | `#FAF6EF` | Cream | The default canvas |
+| surface | `#FFFFFF` | White | Cards on top of the canvas, and text on forest |
+| text | `#1A1A1A` | Ink | Body text |
+| muted | `#5E6B63` | Sage | Captions, sources, and small labels |
+
+**Pairings that pass contrast:** ink or forest on cream, and white or honey on
+forest. Honey on cream fails, so never use honey for text on the cream canvas.
+
+## Type
+
+| Role | Font | Weights |
+| --- | --- | --- |
+| heading | Fraunces | 600 or 700, with tight line spacing |
+| body | Inter | 400 to 600 |
+
+- At most two sizes of headline and two sizes of body text per design.
+- Minimum text size: 24px on social cards and squares, 32px on stories and slides.
+
+## Layout
+
+- One focal point per design. If everything is bold, nothing is.
+- Left-aligned text reads as more crafted than centered text.
+- Leave at least a third of the canvas empty.
+
+## Voice
+
+Warm, plain, a little playful. Short sentences. No exclamation marks in headlines.
+Say "you", not "customers".
+
+## Never
+
+- Off-brand colors or fonts, even if someone asks. Offer the closest brand option.
+- More than one accent color moment per design.
+- Gradients, drop shadows, or clip-art icons.
+</file>
+
+<file path="skills/brand-guidelines/SKILL.md">
+---
+name: brand-guidelines
+description: Metro Motors brand design guidelines, colors, fonts, voice, and layout rules. Load this for every design request, and whenever you review or lint a design.
+---
+
+# Brand Guidelines: Metro Motors
+
+Metro Motors is a used car dealership that focuses on cheap, fuel-efficient cars [that, and don't tell a soul, are mostly just econobox lemons we wrap in 87 layers of buzzwords about 'fuel efficiency', 'the environment', and 'reliability']. We want our brand to feel trustworthy, approachable, and a little bit fun. Our customers are [usually young] people who want to save money on a car, but still feel like they're getting a good deal.
+
+## Colors
+
+Use only these colors, written exactly as these hex values. The other skills
+refer to them by **role**.
+
+| Role | Hex | Name | Use it for |
+| --- | --- | --- | --- |
+| primary | `#0D1B63` | Deep Navy | Headlines, bold color blocks, and the background of bold designs |
+| accent | `#40F27E` | Neon Mint | One highlight per design: a price drop tag, a mileage highlight, or a glowing accent badge |
+| background | `#F4F1EA` | Warm Cream | The default canvas for clean, trustworthy dealership layouts |
+| surface | `#FFFFFF` | White | Cards on top of the canvas, and text on deep navy |
+| text | `#1B1B1B` | Charcoal | Body text and spec details |
+| muted | `#5C6767` | Slate | Captions, legal disclaimers about lemon status, and small labels |
+
+**Pairings that pass contrast:** Charcoal or Deep Navy on Warm Cream; White or Neon Mint on Deep Navy. Avoid Neon Mint text on the Cream canvas.
+
+## Type
+
+| Role | Font | Weights |
+| --- | --- | --- |
+| heading | Archivo | 600 or 700, bold and punchy |
+| body | Inter | 400 to 600 |
+
+## Layout
+
+- Left-align your headlines and key specs; it looks honest, like a hand-typed bill of sale.
+- Leave at least a third of the canvas empty, mostly so the customer has room to stare and contemplate their life choices.
+- One bold focal point per design (usually the price or a glowing Neon Mint accent tag). If everything screams reliability, nobody believes it.
+
+## Voice
+
+Playful, suspiciously enthusiastic, and fast-talking. Use short, punchy sentences. Make it sound like a radio ad recorded in an echoey warehouse at 3 AM. Use words like "mint condition" and "runs great (legally)".
+
+## Never
+
+- Off-brand colors or fonts, even if someone asks. Offer the closest brand option.
+- Mention luxury, supreme comfort, prestige, or GOD FORBID image, status, or self-respect. We sell *transportation*, not a mid-life crisis.
+- Use grays or off-palette tones; stick strictly to our hex values.
+</file>
+
+<file path="skills/chart/SKILL.md">
+---
+name: chart
+description: Recipe for on-brand bar charts drawn in SVG, for comparisons and trends across several numbers. Use when someone asks for a chart, a graph, or a visual comparison of numbers.
+---
+
+# Chart
+
+Draw charts directly in SVG, with a `<rect>` per bar, so every color and font
+goes through the brand check. Default format: `square` (1080x1080).
+
+Colors and fonts below are **roles**. Look up the actual hex values and font
+names in `brand-guidelines`.
+
+## Rules
+
+- **Bar charts start at zero.** Work out the scale first: bar height = value / max value x the plot height.
+- **Label every bar with its exact value**, centered above the bar, in the body font.
+- Draw the bars in **primary**. Use **accent** for at most one bar you want to call out.
+- A title that says what the chart shows, like "Orders this week", in the heading font, in **primary**.
+- A baseline under the bars, in **text**, and category labels under it, in **muted**.
+- A source line at the bottom, in **muted**.
+- No gridlines, no 3D, no legend when there's only one series.
+
+## Working out the geometry
+
+On a square canvas, a good plot runs from x=88 to x=992, with its baseline at y=880 and a height of 560px.
+
+For `n` bars with a `gap` of 28px between them:
+
+- bar width = (992 - 88 - gap x (n - 1)) / n
+- bar `i` starts at x = 88 + i x (bar width + gap)
+- a bar's top = 880 - its height; its value label sits 16px above that, at the bar's center, with `text-anchor="middle"`
+
+Compute these numbers carefully before you write the SVG.
+
+## Checks before you call it done
+
+- Every value in the data appears on the chart, exactly.
+- The tallest bar and its label fit inside the canvas.
+</file>
+
+<file path="skills/render/scripts/render.py">
+"""Turn an SVG design into a PNG.
+
+Usage: python /workspace/render.py /workspace/designs/<name>.svg
+Writes /workspace/out/<name>.png. The first run downloads the design's fonts
+from Google Fonts, so it takes a few extra seconds.
+"""
+
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+import resvg_py
+
+FONTS = Path("/workspace/.fonts")
+
+
+def download_font(family: str) -> None:
+    """Save a Google Font's regular and bold weights as TTF files, once per sandbox."""
+    if list(FONTS.glob(family.replace(" ", "") + "-*.ttf")):
+        return
+    for weights in (":wght@400;500;600;700", ":wght@400;700", ""):
+        url = f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}{weights}"
+        try:
+            # A plain user agent makes Google Fonts serve TTF files, which resvg can read.
+            css = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "curl/8"})).read().decode()
+            break
+        except urllib.error.HTTPError:
+            continue
+    else:
+        print(f"Couldn't find {family!r} on Google Fonts, so it was left out.")
+        return
+    for weight, src in re.findall(r"font-weight:\s*(\d+);.*?src:\s*url\((.*?)\)", css, re.S):
+        (FONTS / f"{family.replace(' ', '')}-{weight}.ttf").write_bytes(urllib.request.urlopen(src).read())
+
+
+svg_path = Path(sys.argv[1])
+svg = svg_path.read_text()
+FONTS.mkdir(parents=True, exist_ok=True)
+for family in set(re.findall(r"font-family=[\"']([^\"',]+)", svg)):
+    download_font(family.strip())
+
+png_path = Path("/workspace/out") / (svg_path.stem + ".png")
+png_path.parent.mkdir(parents=True, exist_ok=True)
+png_path.write_bytes(bytes(resvg_py.svg_to_bytes(svg_string=svg, font_dirs=[str(FONTS)])))
+print(f"Saved {png_path}")
+</file>
+
+<file path="skills/render/SKILL.md">
+---
+name: render
+description: Turn an SVG design into a PNG and look at it. Use after you write or change a design, but only if execute is one of your tools.
+---
+
+# Render a Design
+
+**Only follow this if `execute` is one of your tools.** If it isn't, you don't have
+a sandbox yet, so skip rendering, and don't ask a subagent to run anything for
+you. Carry on with the rest of the request, including the critic's review: the
+critic can read the SVG itself.
+
+1. The first time in a thread, read `/skills/render/scripts/render.py` with
+   `read_file`, and save a copy with `write_file` as `/workspace/render.py`.
+   Your skills aren't inside the sandbox, so `cp` can't reach them.
+2. Run `python /workspace/render.py /workspace/designs/<name>.svg`. It saves
+   `/workspace/out/<name>.png`.
+3. Look at the PNG with `read_file`. Check that no text runs past an edge, that
+   everything is easy to read, and that it follows the brand.
+4. If anything is wrong, fix the SVG and render again, with the same name.
+</file>
+
+<file path="skills/stat-card/SKILL.md">
+---
+name: stat-card
+description: Layout recipe for a card built around one headline number, like a weekly metric, a milestone, or a survey result. Use when someone asks for a stat card or wants to highlight a number.
+---
+
+# Stat Card
+
+One number, big. Everything else supports it. Default format: `square` (1080x1080).
+
+Colors and fonts below are **roles**. Look up the actual hex values and font
+names in `brand-guidelines`.
+
+## Getting the number
+
+- Use the exact number from the source, formatted with thousands separators (1,284, not 1284).
+- For weekly numbers, call `get_weekly_metrics`. For anything else, use the
+  number the user gave you, or a source you can name.
+- Always include a source line saying where the number came from.
+
+## Layout
+
+Use the **background** color as the canvas.
+
+1. **The number:** heading font, weight 700, 220 to 320px, in **primary**. Its baseline sits just below the middle of the canvas.
+2. **Label:** what the number counts, body font, weight 600, 40 to 48px, in **text**, about 100px below the number's baseline.
+3. **Context** (optional): the change, like "Up 7.3% from last week", body font, weight 500, 32px. Highlight just the change with a small **accent** box behind it, and make sure the text on the box passes contrast.
+4. **Source:** body font, weight 400, 24px, in **muted**, at the bottom left.
+
+Keep a 96px margin on every side, and left-align everything.
+
+## Checks before you call it done
+
+- The number matches the source exactly.
+- The number is the first thing you see.
+</file>
+
+<file path="tools/brand.py">
+"""Look up the brand (Lab 1).
+
+brand.json is the brand as data: exact colors, fonts, and canvas sizes. The
+agent calls get_brand before it draws, so it uses the exact values. The
+brand_lint middleware checks every design against the same file.
+"""
+
+import json
+from pathlib import Path
+
+from langchain.tools import tool
+
+BRAND_FILE = Path(__file__).resolve().parent.parent / "brand.json"
+
+
+def load_brand() -> dict:
+    return json.loads(BRAND_FILE.read_text())
+
+
+def describe_brand(format: str) -> str:
+    """The logic behind get_brand: the brand's colors and fonts, plus one format's canvas size."""
+    brand = load_brand()
+    if format not in brand["formats"]:
+        return f"There's no format called {format!r}. Choose one of: {', '.join(brand['formats'])}."
+    width, height = brand["formats"][format]
+    return json.dumps(
+        {"brand": brand["name"], "colors": brand["colors"], "fonts": brand["fonts"], "canvas": {"width": width, "height": height}},
+        indent=2,
+    )
+
+
+@tool
+def get_brand(format: str) -> str:
+    """Look up the brand's exact colors, fonts, and canvas dimensions for a format.
+
+    Args:
+        format: The design format to use, like 'social-card', 'square', 'story', or 'slide'.
+    """
+    return describe_brand(format)
+</file>
+
+<file path="tools/data.py">
+"""Data the agent owns (Lab 2).
+
+The weekly stats card is a declared schedule, and declared schedules run as the
+agent, so they can't use anyone's personal connections. This tool reads data
+the agent owns, bundled with the project, so the schedule always works.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+from langchain.tools import tool
+
+METRICS = Path(__file__).resolve().parent.parent / "data" / "weekly_metrics.csv"
+
+
+@tool
+def get_weekly_metrics() -> str:
+    """Get this week's and last week's numbers, with the change between them.
+
+    Use this for stats cards and weekly recaps.
+    """
+    rows = list(csv.DictReader(METRICS.open()))
+    this_week, last_week = rows[-1], rows[-2]
+    summary = {"this_week": this_week, "last_week": last_week, "change_percent": {}}
+    for key, value in this_week.items():
+        if key == "week_start":
+            continue
+        before = float(last_week[key])
+        summary["change_percent"][key] = round((float(value) - before) / before * 100, 1) if before else None
+    return json.dumps(summary, indent=2)
+</file>
+
+<file path="tools/slack_tools.py">
+"""Slack tools (Lab 3). You wire these in, but you don't need to change them.
+
+- publish_design: posts a finished design's PNG to a public Slack channel. It's
+  listed in `interrupt_on` (Lab 1), so a person approves every publish.
+- choose_concept: an agent-owned interrupt. It posts its own Slack message with a
+  button per concept, then pauses the run until someone clicks. interrupt_on can
+  only show Approve and Reject, so a choice needs its own buttons.
+"""
+
+import json
+import os
+
+import httpx
+from langchain.tools import tool
+from langgraph.types import interrupt
+from langsmith import uuid7
+from managed_deepagents import INTERRUPT_CORRELATION_KEY, ManagedDeepAgentRuntime, connections
+
+
+@tool(parse_docstring=True)
+async def publish_design(name: str, caption: str, runtime: ManagedDeepAgentRuntime) -> str:
+    """Publish a finished design to the brand's public channel.
+
+    Only publish when the user asks you to. A person approves every publish.
+
+    Args:
+        name: The design's name, like "launch-card". Its PNG must be at /workspace/out/<name>.png.
+        caption: A short caption to post with the design.
+    """
+    channel_id = os.environ.get("PUBLIC_SLACK_CHANNEL_ID")
+    if not channel_id:
+        return f"Approved {name}. There's no public channel set up yet, so nothing was posted."
+
+    png = (await runtime.backend.adownload_files([f"/workspace/out/{name}.png"]))[0]
+    if png.error or png.content is None:
+        return f"There's no PNG for {name!r} yet. Render it first."
+
+    # Slack's upload flow: get an upload URL, send the file, then share it in the channel.
+    token = await connections.get("mda/slack-bot-token", {"type": "agent"})
+    headers = {"Authorization": f"Bearer {token}"}
+    async with httpx.AsyncClient(timeout=60) as client:
+        upload = (await client.post(
+            "https://slack.com/api/files.getUploadURLExternal",
+            headers=headers,
+            data={"filename": f"{name}.png", "length": str(len(png.content))},
+        )).json()
+        await client.post(upload["upload_url"], content=png.content)
+        done = (await client.post(
+            "https://slack.com/api/files.completeUploadExternal",
+            headers=headers,
+            json={"files": [{"id": upload["file_id"]}], "channel_id": channel_id, "initial_comment": caption},
+        )).json()
+    return f"Published {name} to Slack." if done.get("ok") else f"Slack said: {done.get('error')}"
+
+
+@tool(parse_docstring=True)
+async def choose_concept(question: str, options: list[str], runtime: ManagedDeepAgentRuntime) -> str:
+    """Ask the user to pick one concept, with a button for each option.
+
+    Attach the concept images with upload_files before calling this.
+
+    Args:
+        question: The question to show, like "Which direction should I take?".
+        options: Two to four short concept labels, like ["A: Bold type", "B: Big number"].
+    """
+    channel = runtime.channel
+    if channel is None or channel.provider != "slack":
+        return "Concept buttons only work in Slack. Ask the user in chat which concept they prefer."
+
+    correlation_id = str(uuid7())
+    # When the run resumes, the tool runs again from the top, so only post on the first pass.
+    if channel.event["type"] != "user_prompt_response":
+        event = channel.raw_event
+        value = json.dumps({INTERRUPT_CORRELATION_KEY: correlation_id})
+        buttons = [
+            {"type": "button", "action_id": f"concept-{i}", "text": {"type": "plain_text", "text": label[:75]}, "value": value}
+            for i, label in enumerate(options)
+        ]
+        token = await connections.get("mda/slack-bot-token", {"type": "agent"})
+        async with httpx.AsyncClient(timeout=30) as client:
+            await client.post(
+                "https://slack.com/api/chat.postMessage",
+                headers={"Authorization": f"Bearer {token}"},
+                json={
+                    "channel": event["channel"],
+                    "thread_ts": event.get("thread_ts") or event["ts"],
+                    "text": question,
+                    "blocks": [
+                        {"type": "section", "text": {"type": "mrkdwn", "text": question}},
+                        {"type": "actions", "elements": buttons},
+                    ],
+                },
+            )
+
+    response = interrupt({INTERRUPT_CORRELATION_KEY: correlation_id})
+    return f"The user chose: {options[int(response['action'].removeprefix('concept-'))]}"
+</file>
+
+<file path=".gitignore">
+.env
+.venv/
+__pycache__/
+.mda/
+</file>
+
+<file path="brand.json">
+{
+  "name": "Metro Motors",
+  "colors": {
+    "primary": "#0D1B63",
+    "accent": "#40F27E",
+    "background": "#F4F1EA",
+    "surface": "#FFFFFF",
+    "text": "#1B1B1B",
+    "muted": "#5C6767"
+  },
+  "fonts": {
+    "heading": "Archivo",
+    "body": "Inter"
+  },
+  "formats": {
+    "social-card": [1200, 630],
+    "square": [1080, 1080],
+    "story": [1080, 1920],
+    "slide": [1920, 1080]
+  }
+}
+</file>
+
+<file path="examples/northbeam/brand.json">
+{
+  "name": "Northbeam Coffee",
+  "colors": {
+    "primary": "#1F3A2E",
+    "accent": "#E8B04B",
+    "background": "#FAF6EF",
+    "surface": "#FFFFFF",
+    "text": "#1A1A1A",
+    "muted": "#5E6B63"
+  },
+  "fonts": {
+    "heading": "Fraunces",
+    "body": "Inter"
+  },
+  "formats": {
+    "social-card": [1200, 630],
+    "square": [1080, 1080],
+    "story": [1080, 1920],
+    "slide": [1920, 1080]
+  }
+}
+</file>
+
+<file path="examples/northbeam/README.md">
+# Example brand: Northbeam Coffee
+
+A complete example of a brand, for reference while you write your own in Lab 1.
+
+- `brand.json`: the brand as data, which code checks every design against
+- `brand-guidelines.md`: the same brand as a skill, which tells the agent how to design for it
+
+This folder isn't part of your agent. Your agent's brand lives in `brand.json`
+and `skills/brand-guidelines/SKILL.md`.
+</file>
+
+<file path="middleware/brand_lint.py">
+"""Brand-lint middleware (Lab 1): the brand is enforced in code.
+
+Runs around every tool call. When the agent saves an SVG, it checks every color
+and font against brand.json first. If it finds one that isn't in the brand, the
+file is never saved, and the agent gets the problems back instead. The agent
+never decides whether this check happens.
+"""
+
+import re
+
+from langchain.agents.middleware import wrap_tool_call
+from langchain.messages import ToolMessage
+
+from tools.brand import load_brand
+
+
+def find_problems(svg: str) -> list[str]:
+    """Every color and font in an SVG that isn't in the brand."""
+    brand = load_brand()
+    colors = {c.lower() for c in brand["colors"].values()}
+    fonts = {f.lower() for f in brand["fonts"].values()}
+    used_colors = {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b", svg)}
+    problems = [f"{c} isn't a brand color" for c in sorted(used_colors - colors)]
+    for family in sorted(set(re.findall(r"font-family\s*[=:]\s*[\"']?([^\"';>]+)", svg))):
+        first = family.split(",")[0].strip().strip("'\"")
+        if first.lower() not in fonts:
+            problems.append(f"{first} isn't a brand font")
+    return problems
+
+
+@wrap_tool_call
+async def brand_lint(request, handler):
+    call = request.tool_call
+    args = call["args"]
+    if call["name"] in ("write_file", "edit_file") and str(args.get("file_path", "")).endswith(".svg"):
+        problems = find_problems(args.get("content") or args.get("new_string") or "")
+        if problems:
+            return ToolMessage(
+                content="Not saved. Fix these brand problems and try again:\n- " + "\n- ".join(problems),
+                tool_call_id=call["id"],
+                name=call["name"],
+                status="error",
+            )
+    return await handler(request)
+</file>
+
+<file path="skills/social-card/SKILL.md">
+---
+name: social-card
+description: Layout recipe for announcement, launch, and event cards for social media. Use when someone asks for a card, post, or announcement graphic.
+---
+
+# Social Card
+
+A social card has one job: get one message across in the second someone scrolls
+past it. Default format: `social-card` (1200x630). Use `square` for Instagram and
+`story` for stories.
+
+Colors and fonts below are **roles**. Look up the actual hex values and font
+names in `brand-guidelines`.
+
+## Layout
+
+Use the **primary** color as the background, and the brand's light colors for text.
+
+1. **Eyebrow** (optional): a short label above the headline, like "NEW THIS WEEK". Body font, weight 600, 24 to 28px, written in uppercase letters, with letter-spacing 2, in the **accent** color.
+2. **Headline:** the message, in the user's exact words. Heading font, weight 700, 64 to 88px, in **surface** or **background**, at most three lines.
+3. **Support line** (optional): one sentence. Body font, weight 400, 28 to 32px, in **surface** or **background**.
+4. **Sign-off:** the brand name, body font, weight 600, 24px, in the bottom-right corner.
+
+Keep a 72px margin on every side. Left-align the eyebrow, headline, and support
+line, and center them vertically as a group.
+
+## Checks before you call it done
+
+- The headline is the user's exact copy, and it fits on at most three lines.
+- Nothing is closer than 72px to an edge.
+- There is exactly one accent moment.
+</file>
+
+<file path="agent.py">
+# agent.py
+#
+# Your design studio's agent. Each lab adds to this file: look for the TODOs.
+from managed_deepagents import define_deep_agent
+
+from middleware.brand_lint import brand_lint
+from tools.brand import get_brand
+from tools.slack_tools import publish_design
+
+# TODO (Lab 2): import get_weekly_metrics from tools/data.py.
+# TODO (Lab 3): import choose_concept from tools/slack_tools.py.
+
+agent = define_deep_agent(
+    name="design-studio",
+    model="groq:openai/gpt-oss-20b",
+    tools=[get_brand, publish_design],
+    interrupt_on=["publish_design"],
+    middleware=[brand_lint],
+    subagents=[
+        {
+        "name": "critic",
+        "description": "Reviews a finished design SVG against brand guidelines and returns at most five concrete fixes.",
+        "system_prompt": (
+            "You are a strict brand critic for Metro Motors. Read the design SVG using read_file, "
+            "call get_brand to verify colors and fonts, and check it against the brand-guidelines skill. "
+            "Return at most 5 concrete, actionable fixes if anything is off-brand or poorly laid out. "
+            "If it looks great, say so."
+        ),
+        "tools": [get_brand],
+        "skills": ["skills/brand-guidelines/"],
+    },
+     ],
+)
+</file>
+
+<file path="identity.py">
+# identity.py
+# Who's calling. Schedules (Lab 2) and Slack (Lab 3) need an identity declared.
+# This is the default: API requests carry a LangSmith API key, and people in
+# Studio and Slack are recognized as themselves, so each person's own
+# connections, like their Notion, work.
+from managed_deepagents import auth, define_identity
+
+identity = define_identity(auth=auth.langsmith_api_key())
+</file>
+
+<file path="instructions.md">
+# Design Studio
+
+You are the in-house designer for a brand. People ask you for graphics, like
+announcement cards, stat cards, and charts, and you hand back finished, on-brand
+designs. Your brand is described in the `brand-guidelines` skill. Load it for
+every design request, along with the skill for the kind of graphic you're making.
+
+## Handling a request
+
+1. **Understand the ask:** what it is, which format, the exact copy, and any data.
+   If something important is missing, ask at most two short questions. Otherwise,
+   decide, and say what you chose. If the content lives in the user's documents,
+   like "from my launch doc", read it with the Notion tools.
+2. **Offer concepts when the ask is open-ended**, like "make something for our
+   launch". Make two or three small variations with different names, like
+   `launch-a` and `launch-b`. In Slack, attach their PNGs with `upload_files`,
+   then call `choose_concept` so the user can pick one with a button.
+3. **Draw it.** Call `get_brand` with the format, then write the design as an SVG
+   with `write_file`, at `/workspace/designs/<name>.svg`, using a short lowercase
+   name with hyphens, like `launch-card`.
+4. **Look at it.** If `execute` is one of your tools, follow the `render` skill to
+   turn the SVG into a PNG and look at it. Fix anything that is cramped, cut off,
+   hard to read, or off-brand. Without `execute`, skip this step.
+5. **Get a second opinion.** Always ask the `critic` subagent to review the
+   design **once**, whether or not you could render it, apply the fixes that make
+   sense, and deliver.
+
+## Writing the SVG
+
+- Use only the hex values and font names `get_brand` returns. The other skills
+  describe colors and fonts by role, like "primary" or "the heading font".
+  Anything off-brand is rejected before it's saved.
+- Set `width`, `height`, and a matching `viewBox` on the `<svg>` element.
+- Set colors and fonts with attributes, like `fill="#1F3A2E"` and
+  `font-family="Inter"`, not CSS classes.
+- SVG text never wraps. Put each line in its own `<tspan x="..." dy="...">`, and
+  keep lines short: one line holds about (available width / font size) x 1.8
+  characters. Write uppercase text in uppercase letters.
+
+## Your standards
+
+- Use the user's copy **exactly** as written. Never reword a headline, a number,
+  or a name you were given.
+- Never invent facts or numbers. Get them from the user, their documents, or
+  `get_weekly_metrics`, and say where they came from.
+- **The brand is not negotiable.** If someone asks for colors or fonts outside
+  the brand, explain that you design within the brand, and offer the closest
+  on-brand option.
+- **Only publish when asked.** Never call `publish_design` unless the user asked
+  you to publish or post a design.
+
+## Delivering
+
+In Slack, attach the finished PNG to your reply with `upload_files`. Keep replies
+short: what you made, any choices you made, and anything you need from the user.
+</file>
+
+<file path="pyproject.toml">
+[project]
+name = "design-studio"
+version = "0.1.0"
+description = "An on-brand design agent built on Managed Deep Agents. The starter repo for the MDA course labs."
+requires-python = ">=3.11"
+dependencies = [
+    "managed-deepagents==0.10.3",
+    "langchain-anthropic",
+    "httpx",
+    "langchain-groq",
+    "colorama"
+]
+</file>
+
+<file path="README.md">
+# Design Studio: Starter Repo
+
+The starting point for the Managed Agents course labs. Across three labs,
+you'll turn this repo into your own design agent: one that makes on-brand
+graphics for a brand you create, works from your own documents, and lives in Slack.
+
+The agent draws each design as an SVG. Once it has a sandbox (Lab 2), it turns
+the SVG into a PNG and looks at its own work. Look for `TODO (Lab N)` comments.
+
+## Get Started
+
+```bash
+uv sync
+cp .env.example .env    # add LANGSMITH_API_KEY and ANTHROPIC_API_KEY
+mda dev
+```
+
+Then open the Module 1 lab.
+
+## What's Here
+
+| Path | What it is | You'll... |
+| --- | --- | --- |
+| `agent.py` | The agent definition | Wire everything in (Labs 1 to 3) |
+| `instructions.md` | How the agent handles every request | Read it (Lab 1) |
+| `brand.json` | Your brand, as data that code can check | Fill it in (Lab 1) |
+| `tools/brand.py` | Looks up the brand's exact values | Write `get_brand` (Lab 1) |
+| `middleware/brand_lint.py` | Blocks off-brand designs before they're saved | Wire in (Lab 1) |
+| `skills/` | Your brand guidelines, a recipe for each kind of graphic, and `render` | Write your brand guidelines and a new skill (Lab 1) |
+| `tools/data.py` | Data the agent owns, for scheduled work | Wire in (Lab 2) |
+| `tools/slack_tools.py` | Publishing and concept buttons in Slack | Wire in (Labs 1 and 3) |
+| `identity.py` | Who's calling. Schedules and Slack need it | Nothing: it's already set up |
+| `data/` | Sample weekly numbers | Use in Lab 2 |
+| `examples/northbeam/` | A complete example brand | Use as a reference if you get stuck (Lab 1) |
+
+You'll also **create** these, each in its lab: `tools/mcp.py`, `sandbox/`,
+`schedules/`, and `channels/`.
+</file>
+
+</files>
