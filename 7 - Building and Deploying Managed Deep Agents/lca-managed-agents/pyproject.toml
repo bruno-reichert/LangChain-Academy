@@ -8,5 +8,6 @@ dependencies = [
     "langchain-anthropic",
     "httpx",
     "langchain-groq",
+    "langchain-openai",
     "colorama"
 ]

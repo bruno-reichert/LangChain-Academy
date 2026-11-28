@@ -1,0 +1,25 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1200" height="630" fill="#F4F1EA"/>
+
+  <!-- Number: 405,948 -->
+  <text x="96" y="280" font-family="Archivo" font-weight="700" font-size="280" fill="#0D1B63" dominant-baseline="alphabetic">
+    405,948
+  </text>
+
+  <!-- Label: miles on the odometer -->
+  <text x="96" y="360" font-family="Inter" font-weight="600" font-size="44" fill="#1B1B1B" dominant-baseline="alphabetic">
+    miles on the odometer
+  </text>
+
+  <!-- Context: accent bar + 1994 Geo Metro XFi -->
+  <rect x="96" y="395" width="4" height="32" fill="#40F27E" rx="2"/>
+  <text x="112" y="418" font-family="Inter" font-weight="600" font-size="32" fill="#0D1B63" dominant-baseline="alphabetic">
+    1994 Geo Metro XFi
+  </text>
+
+  <!-- Source -->
+  <text x="96" y="570" font-family="Inter" font-weight="400" font-size="24" fill="#5C6767" dominant-baseline="alphabetic">
+    From Launch doc in Notion
+  </text>
+</svg>
