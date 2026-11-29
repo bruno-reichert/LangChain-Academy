@@ -1,5 +1,6 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
 from managed_deepagents import define_deep_agent
+import os
 
 from middleware.brand_lint import brand_lint
 from tools.brand import get_brand
@@ -7,10 +8,12 @@ from tools.data import get_weekly_metrics
 from tools.layout import wrap_text
 from tools.slack_tools import publish_design
 
-model = ChatGoogleGenerativeAI(
-    model="gemini-3.8-flash",
-    max_retries=0,
-    timeout=25,
+model = ChatOpenAI(
+    model="nvidia/nemotron-3-ultra-550b-a55b:free",
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.environ.get("OPENROUTER_API_KEY", "missing-key"),
+    max_retries=1,
+    timeout=45,
 )
 
 critic = {

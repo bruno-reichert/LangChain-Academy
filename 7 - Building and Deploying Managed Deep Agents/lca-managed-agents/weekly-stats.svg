@@ -1,0 +1,20 @@
+<svg width="1080" height="1080" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1080" height="1080" fill="#F4F1EA"/>
+  
+  <!-- The Number: 23 -->
+  <text x="96" y="560" font-family="Archivo" font-weight="700" font-size="240" fill="#0D1B63">23</text>
+  
+  <!-- Label: Cars Sold This Week -->
+  <text x="96" y="680" font-family="Archivo" font-weight="600" font-size="44" fill="#1B1B1B">Cars Sold This Week</text>
+  
+  <!-- Context: Up 27.8% from last week -->
+  <g>
+    <!-- Accent background box for the full change phrase -->
+    <rect x="90" y="720" width="480" height="50" rx="8" fill="#40F27E"/>
+    <text x="100" y="754" font-family="Inter" font-weight="500" font-size="32" fill="#FFFFFF">Up 27.8% from last week</text>
+  </g>
+  
+  <!-- Source -->
+  <text x="96" y="960" font-family="Inter" font-weight="400" font-size="24" fill="#5C6767">Source: Internal sales data, week of Nov 2–8</text>
+</svg>
