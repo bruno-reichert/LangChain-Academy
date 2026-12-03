@@ -6,7 +6,7 @@ from middleware.brand_lint import brand_lint
 from tools.brand import get_brand
 from tools.data import get_weekly_metrics
 from tools.layout import wrap_text
-from tools.slack_tools import publish_design
+from tools.slack_tools import choose_concept, publish_design
 
 model = ChatOpenAI(
     model="nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -34,7 +34,7 @@ critic = {
 agent = define_deep_agent(
     name="design-studio",
     model=model,
-    tools=[get_brand, publish_design, get_weekly_metrics, wrap_text],
+    tools=[get_brand, publish_design, get_weekly_metrics, wrap_text, choose_concept],
     interrupt_on={"publish_design": True},
     middleware=[brand_lint],
     subagents=[critic],

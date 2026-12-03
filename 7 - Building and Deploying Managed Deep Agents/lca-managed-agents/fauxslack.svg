@@ -1,0 +1,21 @@
+<svg width="1080" height="1080" viewBox="0 0 1080 1080" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1080" height="1080" fill="#0D1B63"/>
+  
+  <!-- Eyebrow - heading font (Archivo) per brand guidelines -->
+  <text x="108" y="320" font-family="Archivo" font-weight="600" font-size="26" fill="#40F27E" letter-spacing="2" text-transform="uppercase">ANNIVERSARY</text>
+  
+  <!-- Headline: 10 YEARS OF METRO MOTORS -->
+  <text x="108" y="450" font-family="Archivo" font-weight="700" font-size="72" fill="#FFFFFF" line-height="1.1">
+    <tspan x="108" dy="0">10 YEARS OF</tspan>
+    <tspan x="108" dy="86">METRO MOTORS</tspan>
+  </text>
+  
+  <!-- Accent underline on "10 YEARS OF" -->
+  <line x1="108" y1="420" x2="520" y2="420" stroke="#40F27E" stroke-width="4" stroke-linecap="round"/>
+  
+  <!-- Support line - surface color for readability on dark navy -->
+  <text x="108" y="620" font-family="Inter" font-weight="400" font-size="30" fill="#FFFFFF">Still running great (legally)</text>
+  
+  <!-- Sign-off - surface color for readability -->
+  <text x="972" y="1008" font-family="Inter" font-weight="600" font-size="24" fill="#FFFFFF" text-anchor="end">METRO MOTORS</text>
+</svg>
