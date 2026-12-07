@@ -1,144 +1,156 @@
+"""Research Agent Implementation (OpenRouter Nemotron 550B Tuned)."""
 
-"""Research Agent Implementation.
-
-This module implements a research agent that can perform iterative web searches
-and synthesis to answer complex research questions.
-"""
-
-from pydantic import BaseModel, Field
+import os
+import time
 from typing_extensions import Literal
 
-from langgraph.graph import StateGraph, START, END
-from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage, filter_messages
-from langchain.chat_models import init_chat_model
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage, filter_messages
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
 
-from deep_research_from_scratch.state_research import ResearcherState, ResearcherOutputState
-from deep_research_from_scratch.utils import tavily_search, get_today_str, think_tool
-from deep_research_from_scratch.prompts import research_agent_prompt, compress_research_system_prompt, compress_research_human_message
+from deep_research_from_scratch.prompts import (
+    compress_research_human_message,
+    compress_research_system_prompt,
+    research_agent_prompt,
+)
+from deep_research_from_scratch.state_research import ResearcherOutputState, ResearcherState
+from deep_research_from_scratch.utils import get_today_str, tavily_search, think_tool
 
 # ===== CONFIGURATION =====
+MAX_TOOL_ITERATIONS = 4
 
-# Set up tools and model binding
 tools = [tavily_search, think_tool]
-tools_by_name = {tool.name: tool for tool in tools}
+tools_by_name = {t.name: t for t in tools}
 
-# Initialize models
-model = init_chat_model(model="anthropic:claude-sonnet-4-6")
-model_with_tools = model.bind_tools(tools)
-summarization_model = init_chat_model(model="openai:gpt-4.1-mini")
-compress_model = init_chat_model(model="openai:gpt-4.1", max_tokens=32000) # model="anthropic:claude-sonnet-4-6", max_tokens=64000
+_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+_or_key = os.getenv("OPENROUTER_API_KEY")
+
+def _make_fleet(max_out: int | None = None):
+    kw = {"max_output_tokens": max_out} if max_out else {}
+    or_kw = {"max_tokens": max_out} if max_out else {}
+    return [
+        ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatGoogleGenerativeAI(model="gemini-3.5-flash", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatGoogleGenerativeAI(model="gemini-3.6-flash", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatOpenAI(
+            model="google/gemma-4-31b:free",
+            base_url="https://openrouter.ai/api/v1",
+            api_key=_or_key,
+            max_retries=0,
+            timeout=45,
+            **or_kw,
+        ),
+    ]
+
+_agent_fleet = _make_fleet()
+model_with_tools = _agent_fleet[0].bind_tools(tools).with_fallbacks(
+    [m.bind_tools(tools) for m in _agent_fleet[1:]]
+)
+
+_compress_fleet = _make_fleet(max_out=8192)
+compress_model = _compress_fleet[0].with_fallbacks(_compress_fleet[1:])
+
+
+def _extract_text(content) -> str:
+    """Safely extract text even if provider returns list-formatted content blocks."""
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", str(block)) if isinstance(block, dict) else str(block)
+            for block in content
+        )
+    return str(content)
+
 
 # ===== AGENT NODES =====
-
 def llm_call(state: ResearcherState):
-    """Analyze current state and decide on next actions.
-
-    The model analyzes the current conversation state and decides whether to:
-    1. Call search tools to gather more information
-    2. Provide a final answer based on gathered information
-
-    Returns updated state with the model's response.
-    """
+    """Analyze current state and decide on next actions."""
+    time.sleep(1.5)
     return {
         "researcher_messages": [
             model_with_tools.invoke(
-                [SystemMessage(content=research_agent_prompt)] + state["researcher_messages"]
+                [SystemMessage(content=research_agent_prompt)] + list(state["researcher_messages"])
             )
         ]
     }
 
+
 def tool_node(state: ResearcherState):
-    """Execute all tool calls from the previous LLM response.
-
-    Executes all tool calls from the previous LLM responses.
-    Returns updated state with tool execution results.
-    """
+    """Execute all tool calls from the previous LLM response."""
     tool_calls = state["researcher_messages"][-1].tool_calls
+    tool_outputs = []
 
-    # Execute all tool calls
-    observations = []
     for tool_call in tool_calls:
-        tool = tools_by_name[tool_call["name"]]
-        observations.append(tool.invoke(tool_call["args"]))
+        tool_fn = tools_by_name[tool_call["name"]]
+        try:
+            observation = tool_fn.invoke(tool_call["args"])
+        except Exception as e:
+            observation = f"Tool error ({tool_call['name']}): {str(e)}"
 
-    # Create tool message outputs
-    tool_outputs = [
-        ToolMessage(
-            content=observation,
-            name=tool_call["name"],
-            tool_call_id=tool_call["id"]
-        ) for observation, tool_call in zip(observations, tool_calls)
-    ]
+        tool_outputs.append(
+            ToolMessage(
+                content=str(observation),
+                name=tool_call["name"],
+                tool_call_id=tool_call["id"],
+            )
+        )
 
-    return {"researcher_messages": tool_outputs}
+    current_iters = state.get("tool_call_iterations", 0)
+    return {
+        "researcher_messages": tool_outputs,
+        "tool_call_iterations": current_iters + 1,
+    }
+
 
 def compress_research(state: ResearcherState) -> dict:
-    """Compress research findings into a concise summary.
-
-    Takes all the research messages and tool outputs and creates
-    a compressed summary suitable for the supervisor's decision-making.
-    """
-
+    """Compress research findings into a concise summary."""
+    time.sleep(1.5)
     system_message = compress_research_system_prompt.format(date=get_today_str())
-    messages = [SystemMessage(content=system_message)] + state.get("researcher_messages", []) + [HumanMessage(content=compress_research_human_message)]
+    messages = (
+        [SystemMessage(content=system_message)]
+        + list(state.get("researcher_messages", []))
+        + [HumanMessage(content=compress_research_human_message)]
+    )
     response = compress_model.invoke(messages)
 
-    # Extract raw notes from tool and AI messages
     raw_notes = [
-        str(m.content) for m in filter_messages(
-            state["researcher_messages"], 
-            include_types=["tool", "ai"]
-        )
+        _extract_text(m.content)
+        for m in filter_messages(state["researcher_messages"], include_types=["tool", "ai"])
     ]
 
     return {
-        "compressed_research": str(response.content),
-        "raw_notes": ["\n".join(raw_notes)]
+        "compressed_research": _extract_text(response.content),
+        "raw_notes": ["\n".join(raw_notes)],
     }
 
+
 # ===== ROUTING LOGIC =====
-
 def should_continue(state: ResearcherState) -> Literal["tool_node", "compress_research"]:
-    """Determine whether to continue research or provide final answer.
+    """Determine whether to continue research or compress findings."""
+    last_message = state["researcher_messages"][-1]
+    iterations = state.get("tool_call_iterations", 0)
 
-    Determines whether the agent should continue the research loop or provide
-    a final answer based on whether the LLM made tool calls.
-
-    Returns:
-        "tool_node": Continue to tool execution
-        "compress_research": Stop and compress research
-    """
-    messages = state["researcher_messages"]
-    last_message = messages[-1]
-
-    # If the LLM makes a tool call, continue to tool execution
-    if last_message.tool_calls:
+    if getattr(last_message, "tool_calls", None) and iterations < MAX_TOOL_ITERATIONS:
         return "tool_node"
-    # Otherwise, we have a final answer
     return "compress_research"
 
+
 # ===== GRAPH CONSTRUCTION =====
-
-# Build the agent workflow
 agent_builder = StateGraph(ResearcherState, output_schema=ResearcherOutputState)
-
-# Add nodes to the graph
 agent_builder.add_node("llm_call", llm_call)
 agent_builder.add_node("tool_node", tool_node)
 agent_builder.add_node("compress_research", compress_research)
 
-# Add edges to connect nodes
 agent_builder.add_edge(START, "llm_call")
 agent_builder.add_conditional_edges(
     "llm_call",
     should_continue,
     {
-        "tool_node": "tool_node", # Continue research loop
-        "compress_research": "compress_research", # Provide final answer
+        "tool_node": "tool_node",
+        "compress_research": "compress_research",
     },
 )
-agent_builder.add_edge("tool_node", "llm_call") # Loop back for more research
+agent_builder.add_edge("tool_node", "llm_call")
 agent_builder.add_edge("compress_research", END)
 
-# Compile the agent
 researcher_agent = agent_builder.compile()
