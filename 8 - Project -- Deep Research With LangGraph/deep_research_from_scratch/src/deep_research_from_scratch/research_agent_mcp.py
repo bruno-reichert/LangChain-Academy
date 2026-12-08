@@ -1,208 +1,199 @@
-
-"""Research Agent with MCP Integration.
-
-This module implements a research agent that integrates with Model Context Protocol (MCP)
-servers to access tools and resources. The agent demonstrates how to use MCP filesystem
-server for local document research and analysis.
-
-Key features:
-- MCP server integration for tool access
-- Async operations for concurrent tool execution (required by MCP protocol)
-- Filesystem operations for local document research
-- Secure directory access with permission checking
-- Research compression for efficient processing
-- Lazy MCP client initialization for LangGraph Platform compatibility
-"""
+"""Research Agent with MCP Integration (Geo Metro 4-Cylinder Failover)."""
 
 import os
-
+import shutil
+import time
 from typing_extensions import Literal
 
-from langchain.chat_models import init_chat_model
-from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage, filter_messages
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage, filter_messages
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.graph import StateGraph, START, END
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
 
-from deep_research_from_scratch.prompts import research_agent_prompt_with_mcp, compress_research_system_prompt, compress_research_human_message
-from deep_research_from_scratch.state_research import ResearcherState, ResearcherOutputState
-from deep_research_from_scratch.utils import get_today_str, think_tool, get_current_dir
+from deep_research_from_scratch.prompts import (
+    compress_research_human_message,
+    compress_research_system_prompt,
+    research_agent_prompt_with_mcp,
+)
+from deep_research_from_scratch.state_research import ResearcherOutputState, ResearcherState
+from deep_research_from_scratch.utils import get_current_dir, get_today_str, think_tool
 
 # ===== CONFIGURATION =====
+MAX_TOOL_ITERATIONS = 5
 
-# MCP server configuration for filesystem access
+NPX_CMD = shutil.which("npx") or "npx"
+FILES_DIR = str(get_current_dir() / "files")
+
 mcp_config = {
     "filesystem": {
-        "command": "npx",
+        "command": NPX_CMD,
         "args": [
-            "-y",  # Auto-install if needed
+            "-y",
             "@modelcontextprotocol/server-filesystem",
-            str(get_current_dir() / "files")  # Path to research documents
+            FILES_DIR,
         ],
-        "transport": "stdio"  # Communication via stdin/stdout
+        "transport": "stdio",
     }
 }
 
-# Global client variable - will be initialized lazily
 _client = None
 
-def get_mcp_client():
-    """Get or initialize MCP client lazily to avoid issues with LangGraph Platform."""
+
+def get_mcp_client() -> MultiServerMCPClient:
+    """Get or initialize MCP client lazily."""
     global _client
     if _client is None:
         _client = MultiServerMCPClient(mcp_config)
     return _client
 
-# Initialize models
-compress_model = init_chat_model(model="openai:gpt-4.1", max_tokens=32000)
-model = init_chat_model(model="anthropic:claude-sonnet-4-6")
+
+_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+_or_key = os.getenv("OPENROUTER_API_KEY")
+
+
+def _make_fleet(max_out: int | None = None):
+    kw = {"max_output_tokens": max_out} if max_out else {}
+    or_kw = {"max_tokens": max_out} if max_out else {}
+    return [
+        ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatGoogleGenerativeAI(model="gemini-3.5-flash", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatGoogleGenerativeAI(model="gemini-3.6-flash", api_key=_api_key, max_retries=0, timeout=45, **kw),
+        ChatOpenAI(
+            model="google/gemma-4-31b:free",
+            base_url="https://openrouter.ai/api/v1",
+            api_key=_or_key,
+            max_retries=0,
+            timeout=45,
+            **or_kw,
+        ),
+    ]
+
+
+_agent_fleet = _make_fleet()
+_compress_fleet = _make_fleet(max_out=8192)
+compress_model = _compress_fleet[0].with_fallbacks(_compress_fleet[1:])
+
+
+def _extract_text(content) -> str:
+    """Safely extract plain text from string or list-formatted MCP/LLM content blocks."""
+    if isinstance(content, list):
+        return "\n".join(
+            block.get("text", str(block)) if isinstance(block, dict) else str(block)
+            for block in content
+        )
+    return str(content)
+
 
 # ===== AGENT NODES =====
-
 async def llm_call(state: ResearcherState):
-    """Analyze current state and decide on tool usage with MCP integration.
-
-    This node:
-    1. Retrieves available tools from MCP server
-    2. Binds tools to the language model
-    3. Processes user input and decides on tool usage
-
-    Returns updated state with model response.
-    """
-    # Get available tools from MCP server
+    """Analyze current state and decide on tool usage with MCP integration."""
+    await asyncio_sleep(2.5)
     client = get_mcp_client()
     mcp_tools = await client.get_tools()
-
-    # Use MCP tools for local document access
     tools = mcp_tools + [think_tool]
 
-    # Initialize model with tool binding
-    model_with_tools = model.bind_tools(tools)
+    model_with_tools = _agent_fleet[0].bind_tools(tools).with_fallbacks(
+        [m.bind_tools(tools) for m in _agent_fleet[1:]]
+    )
 
-    # Process user input with system prompt
-    return {
-        "researcher_messages": [
-            model_with_tools.invoke(
-                [SystemMessage(content=research_agent_prompt_with_mcp.format(date=get_today_str()))] + state["researcher_messages"]
-            )
-        ]
-    }
+    response = await model_with_tools.ainvoke(
+        [SystemMessage(content=research_agent_prompt_with_mcp.format(date=get_today_str()))]
+        + list(state["researcher_messages"])
+    )
+    return {"researcher_messages": [response]}
+
+
+async def asyncio_sleep(seconds: float):
+    import asyncio
+    await asyncio.sleep(seconds)
+
 
 async def tool_node(state: ResearcherState):
-    """Execute tool calls using MCP tools.
-
-    This node:
-    1. Retrieves current tool calls from the last message
-    2. Executes all tool calls using async operations (required for MCP)
-    3. Returns formatted tool results
-
-    Note: MCP requires async operations due to inter-process communication
-    with the MCP server subprocess. This is unavoidable.
-    """
+    """Execute tool calls using MCP tools asynchronously."""
     tool_calls = state["researcher_messages"][-1].tool_calls
 
-    async def execute_tools():
-        """Execute all tool calls. MCP tools require async execution."""
-        # Get fresh tool references from MCP server
-        client = get_mcp_client()
-        mcp_tools = await client.get_tools()
-        tools = mcp_tools + [think_tool]
-        tools_by_name = {tool.name: tool for tool in tools}
+    client = get_mcp_client()
+    mcp_tools = await client.get_tools()
+    tools = mcp_tools + [think_tool]
+    tools_by_name = {t.name: t for t in tools}
 
-        # Execute tool calls (sequentially for reliability)
-        observations = []
-        for tool_call in tool_calls:
-            tool = tools_by_name[tool_call["name"]]
+    tool_outputs = []
+    for tool_call in tool_calls:
+        tool_fn = tools_by_name[tool_call["name"]]
+        try:
             if tool_call["name"] == "think_tool":
-                # think_tool is sync, use regular invoke
-                observation = tool.invoke(tool_call["args"])
+                observation = tool_fn.invoke(tool_call["args"])
             else:
-                # MCP tools are async, use ainvoke
-                observation = await tool.ainvoke(tool_call["args"])
-            observations.append(observation)
+                observation = await tool_fn.ainvoke(tool_call["args"])
+        except Exception as e:
+            observation = f"Tool error ({tool_call['name']}): {str(e)}"
 
-        # Format results as tool messages
-        tool_outputs = [
+        tool_outputs.append(
             ToolMessage(
-                content=observation,
+                content=_extract_text(observation),
                 name=tool_call["name"],
                 tool_call_id=tool_call["id"],
             )
-            for observation, tool_call in zip(observations, tool_calls)
-        ]
-
-        return tool_outputs
-
-    messages = await execute_tools()
-
-    return {"researcher_messages": messages}
-
-def compress_research(state: ResearcherState) -> dict:
-    """Compress research findings into a concise summary.
-
-    Takes all the research messages and tool outputs and creates
-    a compressed summary suitable for further processing or reporting.
-
-    This function filters out think_tool calls and focuses on substantive
-    file-based research content from MCP tools.
-    """
-
-    system_message = compress_research_system_prompt.format(date=get_today_str())
-    messages = [SystemMessage(content=system_message)] + state.get("researcher_messages", []) + [HumanMessage(content=compress_research_human_message)]
-
-    response = compress_model.invoke(messages)
-
-    # Extract raw notes from tool and AI messages
-    raw_notes = [
-        str(m.content) for m in filter_messages(
-            state["researcher_messages"], 
-            include_types=["tool", "ai"]
         )
+
+    current_iters = state.get("tool_call_iterations", 0)
+    return {
+        "researcher_messages": tool_outputs,
+        "tool_call_iterations": current_iters + 1,
+    }
+
+
+async def compress_research(state: ResearcherState) -> dict:
+    """Compress research findings into a concise summary."""
+    await asyncio_sleep(2.5)
+    system_message = compress_research_system_prompt.format(date=get_today_str())
+    messages = (
+        [SystemMessage(content=system_message)]
+        + list(state.get("researcher_messages", []))
+        + [HumanMessage(content=compress_research_human_message)]
+    )
+
+    response = await compress_model.ainvoke(messages)
+
+    raw_notes = [
+        _extract_text(m.content)
+        for m in filter_messages(state["researcher_messages"], include_types=["tool", "ai"])
     ]
 
     return {
-        "compressed_research": str(response.content),
-        "raw_notes": ["\n".join(raw_notes)]
+        "compressed_research": _extract_text(response.content),
+        "raw_notes": ["\n".join(raw_notes)],
     }
 
+
 # ===== ROUTING LOGIC =====
-
 def should_continue(state: ResearcherState) -> Literal["tool_node", "compress_research"]:
-    """Determine whether to continue with tool execution or compress research.
+    """Determine whether to continue with tool execution or compress research."""
+    last_message = state["researcher_messages"][-1]
+    iterations = state.get("tool_call_iterations", 0)
 
-    Determines whether to continue with tool execution or compress research
-    based on whether the LLM made tool calls.
-    """
-    messages = state["researcher_messages"]
-    last_message = messages[-1]
-
-    # Continue to tool execution if tools were called
-    if last_message.tool_calls:
+    if getattr(last_message, "tool_calls", None) and iterations < MAX_TOOL_ITERATIONS:
         return "tool_node"
-    # Otherwise, compress research findings
     return "compress_research"
 
+
 # ===== GRAPH CONSTRUCTION =====
-
-# Build the agent workflow
 agent_builder_mcp = StateGraph(ResearcherState, output_schema=ResearcherOutputState)
-
-# Add nodes to the graph
 agent_builder_mcp.add_node("llm_call", llm_call)
 agent_builder_mcp.add_node("tool_node", tool_node)
 agent_builder_mcp.add_node("compress_research", compress_research)
 
-# Add edges to connect nodes
 agent_builder_mcp.add_edge(START, "llm_call")
 agent_builder_mcp.add_conditional_edges(
     "llm_call",
     should_continue,
     {
-        "tool_node": "tool_node",        # Continue to tool execution
-        "compress_research": "compress_research",  # Compress research findings
+        "tool_node": "tool_node",
+        "compress_research": "compress_research",
     },
 )
-agent_builder_mcp.add_edge("tool_node", "llm_call")  # Loop back for more processing
+agent_builder_mcp.add_edge("tool_node", "llm_call")
 agent_builder_mcp.add_edge("compress_research", END)
 
-# Compile the agent
 agent_mcp = agent_builder_mcp.compile()
