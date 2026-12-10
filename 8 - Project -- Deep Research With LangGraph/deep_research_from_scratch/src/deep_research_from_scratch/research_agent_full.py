@@ -1,74 +1,94 @@
+"""Full Multi-Agent Research System (4-Cylinder Geo Metro Edition)."""
 
-"""
-Full Multi-Agent Research System
+import os
+import time
 
-This module integrates all components of the research system:
-- User clarification and scoping
-- Research brief generation  
-- Multi-agent research coordination
-- Final report generation
+from langchain_core.messages import AIMessage, HumanMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from langgraph.graph import END, START, StateGraph
 
-The system orchestrates the complete research workflow from initial user
-input through final report delivery.
-"""
-
-from langchain_core.messages import HumanMessage
-from langgraph.graph import StateGraph, START, END
-
-from deep_research_from_scratch.utils import get_today_str
-from deep_research_from_scratch.prompts import final_report_generation_prompt
-from deep_research_from_scratch.state_scope import AgentState, AgentInputState
-from deep_research_from_scratch.research_agent_scope import clarify_with_user, write_research_brief
 from deep_research_from_scratch.multi_agent_supervisor import supervisor_agent
+from deep_research_from_scratch.prompts import final_report_generation_prompt
+from deep_research_from_scratch.research_agent_scope import (
+    clarify_with_user,
+    write_research_brief,
+)
+from deep_research_from_scratch.state_scope import AgentInputState, AgentState
+from deep_research_from_scratch.utils import get_today_str
 
-# ===== Config =====
+# ===== CONFIGURATION =====
+_api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+_or_key = os.getenv("OPENROUTER_API_KEY")
 
-from langchain.chat_models import init_chat_model
-writer_model = init_chat_model(model="openai:gpt-4.1", max_tokens=32000) # model="anthropic:claude-sonnet-4-6", max_tokens=64000
+_writer_fleet = [
+    ChatGoogleGenerativeAI(
+        model="gemini-3.5-flash-lite", api_key=_api_key, max_output_tokens=8192, max_retries=0, timeout=45
+    ),
+    ChatGoogleGenerativeAI(
+        model="gemini-3.5-flash", api_key=_api_key, max_output_tokens=8192, max_retries=0, timeout=45
+    ),
+    ChatGoogleGenerativeAI(
+        model="gemini-3.6-flash", api_key=_api_key, max_output_tokens=8192, max_retries=0, timeout=45
+    ),
+    ChatOpenAI(
+        model="google/gemma-4-31b:free",
+        base_url="https://openrouter.ai/api/v1",
+        api_key=_or_key,
+        max_tokens=8192,
+        max_retries=0,
+        timeout=45,
+    ),
+]
+writer_model = _writer_fleet[0].with_fallbacks(_writer_fleet[1:])
+
+
+def _extract_text(content) -> str:
+    """Safely extract text even if provider returns list-formatted content blocks (Rule #2)."""
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", str(block)) if isinstance(block, dict) else str(block)
+            for block in content
+        )
+    return str(content)
+
 
 # ===== FINAL REPORT GENERATION =====
-
-from deep_research_from_scratch.state_scope import AgentState
-
 async def final_report_generation(state: AgentState):
-    """
-    Final report generation node.
-
-    Synthesizes all research findings into a comprehensive final report
-    """
+    """Synthesize all research findings into a comprehensive final report."""
+    print("[writer] Synthesizing final report...")
+    time.sleep(2.0)
 
     notes = state.get("notes", [])
-
     findings = "\n".join(notes)
 
     final_report_prompt = final_report_generation_prompt.format(
         research_brief=state.get("research_brief", ""),
         findings=findings,
-        date=get_today_str()
+        date=get_today_str(),
     )
 
-    final_report = await writer_model.ainvoke([HumanMessage(content=final_report_prompt)])
+    final_report = writer_model.invoke([HumanMessage(content=final_report_prompt)])
+    report_text = _extract_text(final_report.content)
 
     return {
-        "final_report": final_report.content, 
-        "messages": ["Here is the final report: " + final_report.content],
+        "final_report": report_text,
+        "messages": [AIMessage(content="Here is the final report: " + report_text)],
     }
 
+
 # ===== GRAPH CONSTRUCTION =====
-# Build the overall workflow
 deep_researcher_builder = StateGraph(AgentState, input_schema=AgentInputState)
 
-# Add workflow nodes
 deep_researcher_builder.add_node("clarify_with_user", clarify_with_user)
 deep_researcher_builder.add_node("write_research_brief", write_research_brief)
 deep_researcher_builder.add_node("supervisor_subgraph", supervisor_agent)
 deep_researcher_builder.add_node("final_report_generation", final_report_generation)
 
-# Add workflow edges
 deep_researcher_builder.add_edge(START, "clarify_with_user")
 deep_researcher_builder.add_edge("write_research_brief", "supervisor_subgraph")
 deep_researcher_builder.add_edge("supervisor_subgraph", "final_report_generation")
 deep_researcher_builder.add_edge("final_report_generation", END)
 
-# Compile the full workflow
+# Server/Studio compilation (no checkpointer per Rule #9)
 agent = deep_researcher_builder.compile()
